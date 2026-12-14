@@ -1,0 +1,51 @@
+{
+    "categories": [
+        {
+            "categoryId" : "CAT100",
+            "name" : "Electronics",
+            "parentId" : null
+        },
+
+        {
+            "categoryId" : "CAT101",
+            "name" : "Motors",
+            "parentId" : "CAT100"
+        },
+
+        {
+            "categoryId" : "CAT102",
+            "name" : "DC Motors",
+            "parentId" : "CAT101"
+        },
+
+        {
+            "categoryId" : "CAT103",
+            "name" : "AC Motors",
+            "parentId" : "CAT101"
+        },
+
+        {
+            "categoryId" : "CAT104",
+            "name" : "Mobiles",
+            "parentId" : "CAT100"
+        },
+
+        {
+            "categoryId" : "CAT105",
+            "name" : "Laptops",
+            "parentId" : "CAT100"
+        },
+
+        {
+            "categoryId" : "CAT106",
+            "name" : "Headphones",
+            "parentId" : "CAT100"
+        },
+
+        {
+            "categoryId" : "CAT107",
+            "name" : "Power Tools",
+            "parentId" : "CAT100"
+        }
+    ]
+}

@@ -1,0 +1,5 @@
+
+{"requestId":"R101","clientId":"C101","categoryId":"CAT100","maxResults":5}
+{"requestId":"R102","clientId":"C102","categoryId":"CAT101","maxResults":2}
+{"requestId":"R103","clientId":"C103","categoryId":"CAT104","maxResults":3}
+{"requestId":"R104","clientId":"C104","categoryId":"CAT105","maxResults":1}

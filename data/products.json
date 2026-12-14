@@ -1,0 +1,67 @@
+[
+    {
+        "productId" : "P101",
+        "name": "Electric Motor",
+        "categoryId" : "CAT101",
+        "price" : 1500,
+        "rating" : 4.5,
+        "available" : true
+    },
+
+    {
+    "productId": "P102",
+    "name": "DC Motor",
+    "categoryId": "CAT102",
+    "price": 800,
+    "rating": 4.2,
+    "available": true
+  },
+  {
+    "productId": "P103",
+    "name": "AC Motor",
+    "categoryId": "CAT103",
+    "price": 2000,
+    "rating": 4.8,
+    "available": true
+  },
+  {
+    "productId": "P104",
+    "name": "Samsung Smartphone",
+    "categoryId": "CAT104",
+    "price": 25000,
+    "rating": 4.6,
+    "available": true
+  },
+  {
+    "productId": "P105",
+    "name": "Gaming Laptop",
+    "categoryId": "CAT105",
+    "price": 65000,
+    "rating": 4.9,
+    "available": true
+  },
+  {
+    "productId": "P106",
+    "name": "Old Electric Motor",
+    "categoryId": "CAT101",
+    "price": 1000,
+    "rating": 3.5,
+    "available": false
+  },
+  {
+    "productId": "P107",
+    "name": "Bluetooth Headphones",
+    "categoryId": "CAT106",
+    "price": 3000,
+    "rating": 4.3,
+    "available": true
+  },
+  {
+    "productId": "P108",
+    "name": "Electric Drill",
+    "categoryId": "CAT107",
+    "price": 4500,
+    "rating": 4.4,
+    "available": true
+  }
+]
