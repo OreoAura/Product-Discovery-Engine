@@ -1,22 +1,34 @@
-function parseRequests(requestData){
-    if(!requestData.trim()){
-        return [];
+function parseRequests(requestData) {
+    if(! requestData.trim()) {
+        return {
+            requests: [],
+            errors: []
+        };
     }
+
     const requestLines = requestData.trim().split(/\r?\n/);
 
-    const requests = requestLines.map((line, index) => {
+    const requests = [];
+    const errors = [];
+
+    requestLines.forEach((line, index) => {
+
         try {
-            return JSON.parse(line);
+            const request = JSON.parse(line);
+            requests.push(request);
         }
-        catch (error){
-            throw new Error(
-                `Inavlid JSON in requests.jsonl at line ${index + 1}: ${error.message}`
-            );
+        catch(error) {
+            errors.push({
+                line: index + 1,
+                message: `Invalid JSON in request.jsonl: ${error.message}`
+            });
         }
     });
 
-
-    return requests;
+    return {
+        requests,
+        errors
+    };
 }
 
 module.exports = parseRequests;

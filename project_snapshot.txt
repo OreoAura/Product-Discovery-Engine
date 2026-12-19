@@ -1,0 +1,305 @@
+PRODUCT DISCOVERY ENGINE - PROJECT SNAPSHOT 
+ 
+Folder PATH listing for volume SSD
+Volume serial number is F261-BFC9
+C:.
+¦   .gitignore
+¦   package.json
+¦   project_snapshot.txt
+¦   README.md
+¦   
++---data
+¦       categories.json
+¦       products.json
+¦       requests.jsonl
+¦       
++---src
+¦   ¦   app.js
+¦   ¦   
+¦   +---controllers
+¦   ¦       requestController.js
+¦   ¦       
+¦   +---parsers
+¦   ¦       categoryParser.js
+¦   ¦       productParser.js
+¦   ¦       requestParser.js
+¦   ¦       
+¦   +---services
+¦   ¦       categoryService.js
+¦   ¦       matchingService.js
+¦   ¦       productService.js
+¦   ¦       rankingService.js
+¦   ¦       
+¦   +---utils
+¦           fileReader.js
+¦           validation.js
+¦           
++---tests
+        category.test.js
+        matching.test.js
+        product.test.js
+        ranking.test.js
+        validation.test.js
+        
+ 
+ 
+============================== 
+FILE: C:\Users\AURBAGNI\OneDrive\Desktop\product-discovery-engine\src\app.js 
+============================== 
+const path = require("path");
+const parseRequests = require("./parsers/requestParser");
+const parseProducts = require("./parsers/productParser");
+const parseCategories = require("./parsers/categoryParser");
+const procsessRequest = require("./controllers/requestController");
+const readFile = require("./utils/fileReader");
+
+console.log("Product Discovery Engine Started!");
+
+// Read products.json
+const productPath = path.join(__dirname, "../data/products.json");
+const productData = readFile(productPath);
+const products = parseProducts(productData);
+
+// Read categories.json
+const categoriesPath = path.join(__dirname, "../data/categories.json");
+const categoriesData = readFile(categoriesPath);
+const categories = parseCategories(categoriesData);
+
+console.log("Total products:", products.length);
+console.log("Total categories:", categories.categories.length);
+
+const requestPath = path.join(__dirname, "../data/requests.jsonl");
+const requestData = readFile(requestPath);
+const requests = parseRequests(requestData);
+
+console.log("Total customer requests: ", requests.length);
+console.log("All customer requests: ", requests);
+
+requests.forEach(request => {
+
+    console.log("\n-----------------------------");
+    console.log("Processing Request:", request.requestId);
+    console.log("-----------------------------");
+
+   
+    // Step 3: Find matching products
+    const result = procsessRequest(
+        request,
+        products,
+        categories.categories
+    );
+
+    // Step 4: Display final result
+    console.log("Final Result:");
+    console.log(JSON.stringify(result, null, 2));
+
+    //const emptyTest = parseRequests("");
+    //console.log("Empty requests test: ", emptyTest);
+
+});
+
+
+
+
+
+
+
+
+
+
+
+ 
+============================== 
+FILE: C:\Users\AURBAGNI\OneDrive\Desktop\product-discovery-engine\src\controllers\requestController.js 
+============================== 
+const validateRequest = require("../utils/validation");
+const matchProducts = require("../services/matchingService");
+
+function processRequest(request, products, categories) {
+    const validationRequest = validateRequest(request, categories);
+    if(!validationRequest.valid){
+        return {
+            success: false,
+            requestId : request.requestId,
+            message: validationRequest.message
+        };
+    }
+    const result = matchProducts(request, products, categories);
+    return {
+        success: true,
+        requestId: request.requestId,
+        products: result.products
+    };
+}
+
+module.exports = processRequest; 
+============================== 
+FILE: C:\Users\AURBAGNI\OneDrive\Desktop\product-discovery-engine\src\parsers\categoryParser.js 
+============================== 
+function parseCategories(categoriesData){
+    const categories = JSON.parse(categoriesData);
+
+    return categories;
+}
+module.exports = parseCategories; 
+============================== 
+FILE: C:\Users\AURBAGNI\OneDrive\Desktop\product-discovery-engine\src\parsers\productParser.js 
+============================== 
+function parseProducts(productsData){
+    const products = JSON.parse(productsData);
+
+    return products;
+}
+
+module.exports = parseProducts; 
+============================== 
+FILE: C:\Users\AURBAGNI\OneDrive\Desktop\product-discovery-engine\src\parsers\requestParser.js 
+============================== 
+function parseRequests(requestData){
+    if(!requestData.trim()){
+        return [];
+    }
+    const requestLines = requestData.trim().split(/\r?\n/);
+
+    const requests = requestLines.map((line, index) => {
+        try {
+            return JSON.parse(line);
+        }
+        catch (error){
+            throw new Error(
+                `Inavlid JSON in requests.jsonl at line ${index + 1}: ${error.message}`
+            );
+        }
+    });
+
+
+    return requests;
+}
+
+module.exports = parseRequests; 
+============================== 
+FILE: C:\Users\AURBAGNI\OneDrive\Desktop\product-discovery-engine\src\services\categoryService.js 
+============================== 
+function getAllDescendantCategories(categoryId, categories){
+    const queue = [categoryId];
+
+    const result = [];
+
+    while(queue.length > 0) {
+        const currentCategoryId = queue.shift();
+
+        result.push(currentCategoryId);
+        const children = categories.filter(
+            category => category.parentId === currentCategoryId
+        );
+
+        children.forEach(child => {
+            queue.push(child.categoryId);
+        });
+    }
+    return result;
+}
+module.exports = getAllDescendantCategories; 
+============================== 
+FILE: C:\Users\AURBAGNI\OneDrive\Desktop\product-discovery-engine\src\services\matchingService.js 
+============================== 
+const getAllDescendantCategories = require("./categoryService");
+const findMatchingProducts = require("./productService");
+const rankProducts = require("./rankingService");
+
+function matchProducts(request, products, categories) {
+    const categoryIds = getAllDescendantCategories(request.categoryId, categories);
+
+    const matchingProducts = findMatchingProducts(products, categoryIds);
+
+    const topProducts = rankProducts(matchingProducts, request.maxResults);
+
+    return {
+        requestId: request.requestId,
+        products: topProducts
+    };
+}
+
+module.exports = matchProducts; 
+============================== 
+FILE: C:\Users\AURBAGNI\OneDrive\Desktop\product-discovery-engine\src\services\productService.js 
+============================== 
+function findMatchingProducts(products, categoryIds){
+    const categorySet = new Set(categoryIds);
+
+    const matchingProducts = products.filter(product => {
+        return (
+            categorySet.has(product.categoryId) && product.available === true
+        );
+    });
+
+    return matchingProducts;
+}
+
+module.exports = findMatchingProducts; 
+============================== 
+FILE: C:\Users\AURBAGNI\OneDrive\Desktop\product-discovery-engine\src\services\rankingService.js 
+============================== 
+function rankProducts(products, maxResults){
+    const rankedProducts = [...products];
+    rankedProducts.sort((a,b) => {
+        return b.rating - a.rating;
+    });
+    return rankedProducts.slice(0, maxResults);
+}
+
+module.exports = rankProducts; 
+============================== 
+FILE: C:\Users\AURBAGNI\OneDrive\Desktop\product-discovery-engine\src\utils\fileReader.js 
+============================== 
+const fs = require("fs");
+
+function readFile(filePath){
+    try {
+        if(!fs.existsSync(filePath)){
+            throw new Error(`File not found: ${filePath}`);
+        }
+
+        return fs.readFileSync(filePath, "utf-8");
+    }
+    catch (error) {
+        throw new Error(`Unable to read: ${error.message}`);
+    }
+}
+
+module.exports = readFile; 
+============================== 
+FILE: C:\Users\AURBAGNI\OneDrive\Desktop\product-discovery-engine\src\utils\validation.js 
+============================== 
+function validateRequest(request, categories){
+    if(!request.requestId) {
+        return {
+            valid : false,
+            message: "Request ID is missing"
+        };
+    }
+
+    const categoryExists = categories.some(
+        category => category.categoryId === request.categoryId
+    );
+    
+    if(! categoryExists){
+        return {
+            valid : false,
+            message: "Invalid categoryId"
+        };
+    }
+
+    if(!Number.isInteger(request.maxResults) || request.maxResults <= 0){
+        return {
+            valid : false,
+            message: "Max Results must be positive integer"
+        };
+    }
+    return {
+        valid : true,
+        message : "Request is valid"
+    };
+}
+
+module.exports = validateRequest;
