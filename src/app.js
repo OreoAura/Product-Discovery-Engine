@@ -22,10 +22,19 @@ console.log("Total categories:", categories.categories.length);
 
 const requestPath = path.join(__dirname, "../data/requests.jsonl");
 const requestData = readFile(requestPath);
-const requests = parseRequests(requestData);
+const parsedRequestData = parseRequests(requestData);
+
+const requests = parsedRequestData.requests;
+const errors = parsedRequestData.errors;
+
+
 
 console.log("Total customer requests: ", requests.length);
 console.log("All customer requests: ", requests);
+
+console.log("Total Parsing Errors: ", errors.length);
+console.log("Parsing Errors are: ", errors);
+
 
 requests.forEach(request => {
 
@@ -44,6 +53,9 @@ requests.forEach(request => {
     // Step 4: Display final result
     console.log("Final Result:");
     console.log(JSON.stringify(result, null, 2));
+
+    console.log("Total Parsing Errors: ", errors.length);
+    console.log("Parsing Errors are: ", errors);
 
     //const emptyTest = parseRequests("");
     //console.log("Empty requests test: ", emptyTest);
